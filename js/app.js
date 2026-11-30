@@ -8,7 +8,7 @@ import {
 import { Store } from './store.js';
 import { Sync } from './sync.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -446,7 +446,7 @@ function renderBoard(v) {
       ${list.length ? list.map(cardHTML).join('') : '<div class="empty">Vuota</div>'}${extra}</section>`;
   const qhead = (q) => ({
     title: q.short, meta: String(q.cards.length),
-    sub: `<div class="row" style="gap:4px"><span class="pill ${q.imp ? 'on' : ''}">IMP ${q.imp ? 'alta' : 'bassa'}</span><span class="pill ${q.urg ? 'on' : ''}">URG ${q.urg ? 'alta' : 'bassa'}</span></div>`,
+    sub: `<div class="pills"><span class="pill ${q.imp ? 'on' : ''}" title="Importanza ${q.imp ? 'alta' : 'bassa'}">IMP ${q.imp ? '▲' : '▽'}</span><span class="pill ${q.urg ? 'on' : ''}" title="Urgenza ${q.urg ? 'alta' : 'bassa'}">URG ${q.urg ? '▲' : '▽'}</span></div>`,
   });
   const wip = app.cfg.wipReady;
   const overCap = load > cap.capMin;
@@ -463,7 +463,7 @@ function renderBoard(v) {
         <div class="quads">${quads.map((q) => col(q.id, qhead(q), q.cards, `backlog:${q.id}`)).join('')}</div>
       </section>
       ${col('ready', { title: 'Ready', meta: `${ready.length} / ${wip}`, sub: `<span class="sub ${ready.length > wip ? 'over' : ''}">${ready.length > wip ? 'Limite superato' : 'limite WIP ' + wip}</span>` }, ready.filter(visible), 'ready')}
-      ${col('today', { title: 'Today', meta: `${fmtMin(load)} / ${fmtMin(cap.capMin)}`, sub: `<span class="sub ${overCap ? 'over' : ''}">${overCap ? 'Oltre il tempo libero di ' + fmtMin(load - cap.capMin) : fmtMin(cap.capMin - load) + ' ancora libere oggi'}</span>`, bar: `<div class="bar ${overCap ? 'over' : ''}"><i style="width:${pct}%"></i></div>` }, cardsIn('today').filter(visible), 'today')}
+      ${col('today', { title: 'Today', meta: `${fmtMin(load)} / ${fmtMin(cap.capMin)}`, sub: `<span class="sub ${overCap ? 'over' : ''}">${overCap ? 'Oltre di ' + fmtMin(load - cap.capMin) : fmtMin(cap.capMin - load) + ' ancora libere'}</span>`, bar: `<div class="bar ${overCap ? 'over' : ''}"><i style="width:${pct}%"></i></div>` }, cardsIn('today').filter(visible), 'today')}
       ${col('pen', { title: 'The Pen', meta: String(pen.length), sub: '<span class="sub">in attesa di altri</span>' }, pen.filter(visible), 'pen')}
       ${col('done', { title: 'Done', meta: String(done.length), sub: '<span class="sub">chiuse questa settimana</span>' }, shownDone.filter(visible), 'done',
         `<button class="more" data-act="archive">${done.length > 8 ? `+ altre ${done.length - 8} · ` : ''}Archivio</button>`)}
