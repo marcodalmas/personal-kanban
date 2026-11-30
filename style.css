@@ -136,8 +136,12 @@ nav.tabs { display: none; }
 .col-head .t { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; white-space: nowrap; }
 .col-head .t b { font-size: 13px; font-weight: 600; }
 .col-head .sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.col-head .pills { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
-.col-head .pill { font-size: 9.5px; padding: 1px 5px; }
+.sem { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.lamp { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
+.lamp.go { background: #2fa84f; box-shadow: 0 0 0 3px color-mix(in srgb, #2fa84f 22%, transparent); }
+.lamp.stop { background: #e5484d; box-shadow: 0 0 0 3px color-mix(in srgb, #e5484d 22%, transparent); }
+.col-head.quad-col { justify-content: center; gap: 10px; }
+.quad-head .sem { margin-left: 6px; }
 .col-head .sub.over { color: var(--danger); font-weight: 600; }
 .bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; display: flex; }
 .bar > i { display: block; height: 100%; background: var(--c, var(--accent)); }

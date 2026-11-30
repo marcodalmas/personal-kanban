@@ -8,7 +8,7 @@ import {
 import { Store } from './store.js';
 import { Sync } from './sync.js';
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -373,6 +373,10 @@ function openTagFilter() {
   });
 }
 
+// Semaforo: verde = sì, rosso = no.
+const lamp = (on, what) => `<span class="sem">${what}<i class="lamp ${on ? 'go' : 'stop'}" role="img" aria-label="${on ? 'sì' : 'no'}" title="${on ? 'Sì' : 'No'}"></i></span>`;
+const sems = (q) => lamp(q.imp, 'IMPORTANTE') + lamp(q.urg, 'URGENTE');
+
 // ---------------- Card ----------------
 function cardHTML(c) {
   const cards = S().cards;
@@ -441,20 +445,19 @@ function renderBoard(v) {
   const pen = cardsIn('pen').sort((a, b) => (a.followUp || '9') .localeCompare(b.followUp || '9'));
   const ws = weekStart().getTime();
   const done = cardsIn('done').filter((c) => (c.doneAt || 0) >= ws).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
-  const col = (id, head, list, drop, extra = '') => `<section class="col ${id.startsWith('q') ? '' : 'flow'}" id="col-${id}" data-drop="${drop}" aria-label="${esc(head.title)}">
-      <div class="col-head"><div class="t"><h2>${esc(head.title)}</h2><b>${esc(head.meta || '')}</b></div>${head.sub || ''}${head.bar || ''}</div>
+  const col = (id, head, list, drop, extra = '') => `<section class="col ${id.startsWith('q') ? '' : 'flow'}" id="col-${id}" data-drop="${drop}" aria-label="${esc(head.label || head.title)}">
+      <div class="col-head ${head.quad ? 'quad-col' : ''}">${head.quad ? `<div class="t">${lamp(head.quad.imp, 'IMPORTANTE')}<b>${esc(head.meta)}</b></div>${lamp(head.quad.urg, 'URGENTE')}`
+        : `<div class="t"><h2>${esc(head.title)}</h2><b>${esc(head.meta || '')}</b></div>${head.sub || ''}${head.bar || ''}`}</div>
       ${list.length ? list.map(cardHTML).join('') : '<div class="empty">Vuota</div>'}${extra}</section>`;
-  const qhead = (q) => ({
-    title: q.short, meta: String(q.cards.length),
-    sub: `<div class="pills"><span class="pill ${q.imp ? 'on' : ''}" title="Importanza ${q.imp ? 'alta' : 'bassa'}">IMP ${q.imp ? '▲' : '▽'}</span><span class="pill ${q.urg ? 'on' : ''}" title="Urgenza ${q.urg ? 'alta' : 'bassa'}">URG ${q.urg ? '▲' : '▽'}</span></div>`,
-  });
+  const qhead = (q) => ({ quad: q, label: q.title, meta: String(q.cards.length) });
+
   const wip = app.cfg.wipReady;
   const overCap = load > cap.capMin;
   const pct = cap.capMin ? Math.min(100, Math.round(load / cap.capMin * 100)) : (load ? 100 : 0);
   const shownDone = done.slice(0, 8);
   v.innerHTML = `
     <div class="colnav" role="toolbar" aria-label="Vai alla colonna">
-      ${QUADS.map((q) => `<button class="fchip" data-act="goto" data-col="${q.id}">${esc(q.short)}</button>`).join('')}
+      ${QUADS.map((q) => `<button class="fchip" data-act="goto" data-col="${q.id}">${esc(q.title)}</button>`).join('')}
       ${['ready', 'today', 'pen', 'done'].map((c) => `<button class="fchip" data-act="goto" data-col="${c}">${COL_LABEL[c]}</button>`).join('')}
     </div>
     <div class="board" id="board">
@@ -482,8 +485,7 @@ function renderMatrix(v) {
       <span class="grow"></span><div class="row">${stBtn('', 'Tutte')}${['backlog', 'ready', 'today', 'pen', 'seq'].map((k) => stBtn(k, STATUS_LABEL[k])).join('')}</div>
       <button class="btn ghost sm" data-mxall>${app.mxAllClosed ? 'Espandi tutto' : 'Comprimi tutto'}</button></div>
     <div class="mx">${mx.map((q) => `<section class="quad" data-dropq="${q.id}" aria-label="${esc(q.title)}">
-        <div class="quad-head"><h2>${esc(q.title)}</h2><span class="small muted">${esc(q.hint)}</span>
-          <span class="pill ${q.imp ? 'on' : ''}">IMP ${q.imp ? 'alta' : 'bassa'}</span><span class="pill ${q.urg ? 'on' : ''}">URG ${q.urg ? 'alta' : 'bassa'}</span>
+        <div class="quad-head"><h2>${esc(q.title)}</h2>${sems(q)}
           <span class="grow"></span><b class="small">${q.count} attività · ${fmtMin(q.minutes)}</b></div>
         ${q.groups.length ? q.groups.map((g) => {
           const key = q.id + ':' + g.tagId;

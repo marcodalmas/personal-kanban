@@ -41,10 +41,10 @@ export function freeColors(conts, exceptId = null) {
 export const COLS = ['backlog', 'ready', 'today', 'pen', 'done'];
 export const COL_LABEL = { backlog: 'Backlog', ready: 'Ready', today: 'Today', pen: 'The Pen', done: 'Done' };
 export const QUADS = [
-  { id: 'q1', imp: false, urg: false, title: 'Né importante né urgente', short: 'Quando puoi', hint: 'Quando puoi' },
-  { id: 'q2', imp: false, urg: true, title: 'Urgente, non importante', short: 'Sbriga in fretta', hint: 'Sbriga in fretta' },
-  { id: 'q3', imp: true, urg: false, title: 'Importante, non urgente', short: 'Pianifica', hint: 'Pianifica' },
-  { id: 'q4', imp: true, urg: true, title: 'Importante e urgente', short: 'Fai subito', hint: 'Fai subito' },
+  { id: 'q1', imp: false, urg: false, title: 'Non importante, non urgente' },
+  { id: 'q2', imp: false, urg: true, title: 'Urgente, non importante' },
+  { id: 'q3', imp: true, urg: false, title: 'Importante, non urgente' },
+  { id: 'q4', imp: true, urg: true, title: 'Importante e urgente' },
 ];
 export const quadOf = (c) => QUADS.find((q) => q.imp === !!c.imp && q.urg === !!c.urg);
 // Ordine di priorità per pianificare: prima importante e urgente, poi importante, poi urgente.
