@@ -17,6 +17,20 @@ export function loadSyncConfig() {
 }
 export function saveSyncConfig(cfg) { localStorage.setItem(LS, JSON.stringify(cfg)); }
 
+// Accetta l'indirizzo in qualsiasi forma: https://xxxx.supabase.co, con /rest/v1/ in fondo,
+// senza https://, o anche l'indirizzo della dashboard (supabase.com/dashboard/project/xxxx).
+export function normalizeUrl(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  let u;
+  try { u = new URL(s); } catch { throw new Error('Indirizzo del progetto non valido: deve essere tipo https://xxxx.supabase.co'); }
+  const dash = u.pathname.match(/\/project\/([a-z0-9]{10,})/i);
+  if (/(^|\.)supabase\.com$/i.test(u.hostname) && dash) return `https://${dash[1].toLowerCase()}.supabase.co`;
+  if (/(^|\.)supabase\.com$/i.test(u.hostname)) throw new Error('Questo è l\'indirizzo del sito di Supabase: serve quello del progetto, tipo https://xxxx.supabase.co');
+  return u.origin;
+}
+
 export class Sync {
   constructor() { this.cfg = loadSyncConfig(); }
 
@@ -25,7 +39,7 @@ export class Sync {
   save() { saveSyncConfig(this.cfg); }
 
   setServer(url, key) {
-    this.cfg.url = url.replace(/\/+$/, '');
+    this.cfg.url = normalizeUrl(url);
     this.cfg.key = key.trim();
     this.save();
   }
